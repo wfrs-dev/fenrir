@@ -6,11 +6,13 @@ import (
 )
 
 type Config struct {
-	Root    string
-	Search  string
-	Replace string
-	Workers int
-	Regex   bool
+	Root     string
+	Search   string
+	Replace  string
+	Workers  int
+	Regex    bool
+	DryRun   bool
+	ShowDiff bool
 }
 
 type Replacer struct {

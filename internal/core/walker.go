@@ -1,9 +1,7 @@
 package core
 
 import (
-	"fmt"
 	"io/fs"
-	"log/slog"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -20,7 +18,7 @@ func Run(cfg Config) error {
 
 	for i := 0; i < cfg.Workers; i++ {
 		wg.Add(1)
-		go worker(&wg, files, replacer)
+		go worker(&wg, files, replacer, cfg)
 	}
 
 	err = filepath.WalkDir(cfg.Root, func(path string, d fs.DirEntry, err error) error {
@@ -42,7 +40,6 @@ func Run(cfg Config) error {
 			return nil
 		}
 
-		slog.Debug(fmt.Sprintf("`%s`", path))
 		files <- path
 
 		return nil

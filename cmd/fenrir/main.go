@@ -4,7 +4,6 @@ import (
 	"flag"
 	"fmt"
 	"log"
-	"log/slog"
 	"os"
 	"runtime"
 
@@ -24,8 +23,10 @@ Opciones:
     -search <TEXT>       Texto a buscar
     -replace <TEXT>      Texto de reemplazo
     -regex               Al activarse, se usa expresiones regulares basadas
-	                       en RE2
-    -dry-run             No reemplaza los archivos, solo muestra los cambios
+                           en RE2
+    -dry-run             Muestra los archivos a modificar, pero no los reemplaza
+    -diff                Muestra los cambios que se van a realizar en los archivos,
+                           pero no los reemplaza
     -help                Muestra este mensaje de ayuda
 
 Ejemplos:
@@ -58,8 +59,14 @@ func main() {
 	flag.StringVar(&cfg.Search, "search", "", "Texto a buscar")
 	flag.StringVar(&cfg.Replace, "replace", "", "Texto de reemplazo")
 	flag.BoolVar(&cfg.Regex, "regex", false, "Usar expresiones regulares")
+	flag.BoolVar(&cfg.DryRun, "dry-run", false, "Muestra los archivos a modificar, pero no los reemplaza")
+	flag.BoolVar(&cfg.ShowDiff, "diff", false, "Muestra los cambios que se van a realizar en los archivos, pero no los reemplaza")
 
 	flag.Parse()
+
+	if cfg.ShowDiff {
+		cfg.DryRun = true
+	}
 
 	cfg.Root = flag.Arg(0)
 	if cfg.Root == "" {
@@ -69,12 +76,7 @@ func main() {
 		log.Fatalf("Directorio `%s` no existe", cfg.Root)
 	}
 
-	slog.SetLogLoggerLevel(slog.LevelDebug)
-
 	cfg.Workers = runtime.NumCPU()
-	slog.Debug(fmt.Sprintf("Workers: %d", cfg.Workers))
-
-	slog.Debug(fmt.Sprintf("Config: %#v", cfg))
 
 	err := core.Run(cfg)
 	if err != nil {

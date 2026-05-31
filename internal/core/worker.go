@@ -3,22 +3,21 @@ package core
 import (
 	"bytes"
 	"fmt"
-	"log/slog"
 	"os"
 	"sync"
 )
 
-func worker(wg *sync.WaitGroup, files <-chan string, replacer *Replacer) {
+func worker(wg *sync.WaitGroup, files <-chan string, replacer *Replacer, cfg Config) {
 	defer wg.Done()
 
 	for file := range files {
-		if err := processFile(file, replacer); err != nil {
+		if err := processFile(file, replacer, cfg); err != nil {
 			fmt.Fprintf(os.Stderr, "Error procesando archivo `%s`: %s\n", file, err.Error())
 		}
 	}
 }
 
-func processFile(file string, replacer *Replacer) error {
+func processFile(file string, replacer *Replacer, cfg Config) error {
 	data, err := os.ReadFile(file)
 	if err != nil {
 		return err
@@ -30,13 +29,21 @@ func processFile(file string, replacer *Replacer) error {
 		return nil
 	}
 
-	slog.Debug(fmt.Sprintf("  Archivo `%s` modificado", file))
+	if cfg.ShowDiff {
+		fmt.Printf("\n[DIFF] %s\n", file)
+		ShowDiff(file, data, newContent)
+
+		return nil
+	}
+
+	if cfg.DryRun {
+		fmt.Printf("[DRY RUN] Coincidencia encontrada en `%s`\n", file)
+		return nil
+	}
 
 	tmp := file + ".tmp"
-
 	if err := os.WriteFile(tmp, newContent, 0644); err != nil {
 		return err
 	}
-
 	return os.Rename(tmp, file)
 }
