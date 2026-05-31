@@ -4,6 +4,7 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"log/slog"
 	"os"
 	"runtime"
 
@@ -54,17 +55,38 @@ func main() {
 		fmt.Fprintf(os.Stderr, Usage, Version)
 	}
 
-	flag.StringVar(&cfg.Root, "root", ".", "Directorio a buscar")
 	flag.StringVar(&cfg.Search, "search", "", "Texto a buscar")
 	flag.StringVar(&cfg.Replace, "replace", "", "Texto de reemplazo")
 	flag.BoolVar(&cfg.Regex, "regex", false, "Usar expresiones regulares")
 
 	flag.Parse()
 
+	cfg.Root = flag.Arg(0)
+	if cfg.Root == "" {
+		log.Fatal("No se especificó el directorio a buscar")
+	}
+	if !dirExists(cfg.Root) {
+		log.Fatalf("Directorio `%s` no existe", cfg.Root)
+	}
+
+	slog.SetLogLoggerLevel(slog.LevelDebug)
+
 	cfg.Workers = runtime.NumCPU()
+	slog.Debug(fmt.Sprintf("Workers: %d", cfg.Workers))
+
+	slog.Debug(fmt.Sprintf("Config: %#v", cfg))
 
 	err := core.Run(cfg)
 	if err != nil {
 		log.Fatal(err)
 	}
+}
+
+func dirExists(path string) bool {
+	info, err := os.Stat(path)
+	if os.IsNotExist(err) {
+		return false
+	}
+
+	return info.IsDir()
 }
