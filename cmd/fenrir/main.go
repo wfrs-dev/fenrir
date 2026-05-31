@@ -31,17 +31,17 @@ Opciones:
     -include <PATTERN>     Patrones de archivos a incluir, puede especificarse más de una vez
     -exclude <PATTERN>     Patrones de archivos a excluir, puede especificarse más de una vez
     -exclude-dir <PATTERN> Nombre de directorio a excluir, puede especificarse más de una vez
-    -hidden                Ignorar archivos ocultos
+    -hidden                Buscar en archivos ocultos
     -help                  Muestra este mensaje de ayuda
 
 Ejemplos:
     > Reemplazo literal:
 
-        frs -search "foo" -replace "bar" .
+        frs -search "foo" -replace "bar" --include "*.go" --include "*.md" .
 
     > Reemplazo usando expresiones regulares:
 
-        frs -regex -search "user_[0-9]+" -replace "user" .
+        frs -regex -search "user_[0-9]+" -replace "user" -hidden .
 
     > Utilizando grupos de captura:
 
