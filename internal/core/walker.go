@@ -26,17 +26,15 @@ func Run(cfg Config) error {
 			return err
 		}
 
-		name := d.Name()
-
-		if strings.HasPrefix(name, ".") {
-			if d.IsDir() {
+		if d.IsDir() {
+			if isExcludedDir(d.Name(), cfg) {
 				return fs.SkipDir
 			}
 
 			return nil
 		}
 
-		if d.IsDir() {
+		if !ShouldProcess(path, d, cfg) {
 			return nil
 		}
 
@@ -62,17 +60,15 @@ func RunDiff(cfg Config) error {
 			return err
 		}
 
-		name := d.Name()
-
-		if strings.HasPrefix(name, ".") {
-			if d.IsDir() {
+		if d.IsDir() {
+			if isExcludedDir(d.Name(), cfg) {
 				return fs.SkipDir
 			}
 
 			return nil
 		}
 
-		if d.IsDir() {
+		if !ShouldProcess(path, d, cfg) {
 			return nil
 		}
 
@@ -86,4 +82,52 @@ func RunDiff(cfg Config) error {
 
 	return err
 
+}
+
+func matchesAny(name string, patterns []string) bool {
+	for _, pattern := range patterns {
+		ok, err := filepath.Match(pattern, name)
+		if err != nil {
+			continue
+		}
+		if ok {
+			return true
+		}
+	}
+
+	return false
+}
+
+func isExcludedDir(name string, cfg Config) bool {
+	for _, dir := range cfg.ExcludeDirs {
+		if dir == name {
+			return true
+		}
+	}
+
+	return false
+}
+
+func isHidden(name string) bool {
+	return strings.HasPrefix(name, ".")
+}
+
+func ShouldProcess(path string, d fs.DirEntry, cfg Config) bool {
+	name := d.Name()
+
+	if !cfg.Hidden &&
+		isHidden(name) {
+
+		return false
+	}
+
+	if matchesAny(name, cfg.Excludes) {
+		return false
+	}
+
+	if len(cfg.Includes) > 0 {
+		return matchesAny(name, cfg.Includes)
+	}
+
+	return true
 }

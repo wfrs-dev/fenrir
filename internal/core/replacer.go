@@ -3,17 +3,33 @@ package core
 import (
 	"bytes"
 	"regexp"
+	"strings"
 )
 
+type StringSlice []string
+
+func (s *StringSlice) String() string {
+	return strings.Join(*s, ",")
+}
+
+func (s *StringSlice) Set(value string) error {
+	*s = append(*s, value)
+	return nil
+}
+
 type Config struct {
-	Root     string
-	Search   string
-	Replace  string
-	Workers  int
-	Regex    bool
-	DryRun   bool
-	ShowDiff bool
-	Silent   bool
+	Root        string
+	Search      string
+	Replace     string
+	Workers     int
+	Regex       bool
+	DryRun      bool
+	ShowDiff    bool
+	Silent      bool
+	Hidden      bool
+	Includes    StringSlice
+	Excludes    StringSlice
+	ExcludeDirs StringSlice
 }
 
 type Replacer struct {

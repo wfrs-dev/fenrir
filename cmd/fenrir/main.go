@@ -20,15 +20,19 @@ Uso:
     frs [opciones] directorio
 
 Opciones:
-    -search <TEXT>       Texto a buscar
-    -replace <TEXT>      Texto de reemplazo
-    -regex               Al activarse, se usa expresiones regulares basadas
-                           en RE2
-    -dry-run             Muestra los archivos a modificar, pero no los reemplaza
-    -diff                Muestra los cambios que se van a realizar en los archivos,
-                           pero no los reemplaza
-    -silent              No mostrar ninguna salida en la consola
-    -help                Muestra este mensaje de ayuda
+    -search <TEXT>         Texto a buscar
+    -replace <TEXT>        Texto de reemplazo
+    -regex                 Al activarse, se usa expresiones regulares basadas
+                             en RE2
+    -dry-run               Muestra los archivos a modificar, pero no los reemplaza
+    -diff                  Muestra los cambios que se van a realizar en los archivos,
+                             pero no los reemplaza
+    -silent                No mostrar ninguna salida en la consola
+    -include <PATTERN>     Patrones de archivos a incluir, puede especificarse más de una vez
+    -exclude <PATTERN>     Patrones de archivos a excluir, puede especificarse más de una vez
+    -exclude-dir <PATTERN> Nombre de directorio a excluir, puede especificarse más de una vez
+    -hidden                Ignorar archivos ocultos
+    -help                  Muestra este mensaje de ayuda
 
 Ejemplos:
     > Reemplazo literal:
@@ -63,6 +67,10 @@ func main() {
 	flag.BoolVar(&cfg.DryRun, "dry-run", false, "Muestra los archivos a modificar, pero no los reemplaza")
 	flag.BoolVar(&cfg.ShowDiff, "diff", false, "Muestra los cambios que se van a realizar en los archivos, pero no los reemplaza")
 	flag.BoolVar(&cfg.Silent, "silent", false, "No mostrar ninguna salida en la consola")
+	flag.BoolVar(&cfg.Hidden, "hidden", false, "Ignorar archivos ocultos")
+	flag.Var(&cfg.Includes, "include", "Patrones de archivos a incluir, puede especificarse más de una vez")
+	flag.Var(&cfg.Excludes, "exclude", "Patrones de archivos a excluir, puede especificarse más de una vez")
+	flag.Var(&cfg.ExcludeDirs, "exclude-dir", "Nombre de directorio a excluir, puede especificarse más de una vez")
 
 	flag.Parse()
 
