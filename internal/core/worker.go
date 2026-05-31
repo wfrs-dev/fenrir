@@ -3,6 +3,7 @@ package core
 import (
 	"bytes"
 	"fmt"
+	"log/slog"
 	"os"
 	"sync"
 )
@@ -28,6 +29,8 @@ func processFile(file string, replacer *Replacer) error {
 	if bytes.Equal(data, newContent) {
 		return nil
 	}
+
+	slog.Debug(fmt.Sprintf("  Archivo `%s` modificado", file))
 
 	tmp := file + ".tmp"
 

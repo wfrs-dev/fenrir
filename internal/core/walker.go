@@ -1,8 +1,11 @@
 package core
 
 import (
+	"fmt"
 	"io/fs"
+	"log/slog"
 	"path/filepath"
+	"strings"
 	"sync"
 )
 
@@ -25,10 +28,21 @@ func Run(cfg Config) error {
 			return err
 		}
 
+		name := d.Name()
+
+		if strings.HasPrefix(name, ".") {
+			if d.IsDir() {
+				return fs.SkipDir
+			}
+
+			return nil
+		}
+
 		if d.IsDir() {
 			return nil
 		}
 
+		slog.Debug(fmt.Sprintf("`%s`", path))
 		files <- path
 
 		return nil
