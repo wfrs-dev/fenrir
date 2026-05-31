@@ -13,6 +13,7 @@ type Config struct {
 	Regex    bool
 	DryRun   bool
 	ShowDiff bool
+	Silent   bool
 }
 
 type Replacer struct {

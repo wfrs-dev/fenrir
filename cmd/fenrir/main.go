@@ -27,6 +27,7 @@ Opciones:
     -dry-run             Muestra los archivos a modificar, pero no los reemplaza
     -diff                Muestra los cambios que se van a realizar en los archivos,
                            pero no los reemplaza
+    -silent              No mostrar ninguna salida en la consola
     -help                Muestra este mensaje de ayuda
 
 Ejemplos:
@@ -61,12 +62,9 @@ func main() {
 	flag.BoolVar(&cfg.Regex, "regex", false, "Usar expresiones regulares")
 	flag.BoolVar(&cfg.DryRun, "dry-run", false, "Muestra los archivos a modificar, pero no los reemplaza")
 	flag.BoolVar(&cfg.ShowDiff, "diff", false, "Muestra los cambios que se van a realizar en los archivos, pero no los reemplaza")
+	flag.BoolVar(&cfg.Silent, "silent", false, "No mostrar ninguna salida en la consola")
 
 	flag.Parse()
-
-	if cfg.ShowDiff {
-		cfg.DryRun = true
-	}
 
 	cfg.Root = flag.Arg(0)
 	if cfg.Root == "" {
@@ -78,7 +76,12 @@ func main() {
 
 	cfg.Workers = runtime.NumCPU()
 
-	err := core.Run(cfg)
+	var err error
+	if cfg.ShowDiff {
+		err = core.RunDiff(cfg)
+	} else {
+		err = core.Run(cfg)
+	}
 	if err != nil {
 		log.Fatal(err)
 	}

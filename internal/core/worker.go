@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"sync"
+
+	"github.com/wfrs-dev/fenrir/internal/tui"
 )
 
 func worker(wg *sync.WaitGroup, files <-chan string, replacer *Replacer, cfg Config) {
@@ -30,7 +32,7 @@ func processFile(file string, replacer *Replacer, cfg Config) error {
 	}
 
 	if cfg.ShowDiff {
-		fmt.Printf("\n[DIFF] %s\n", file)
+		fmt.Print(tui.Colorize("\n<blue><bold>[DIFF] %s</>", file))
 		ShowDiff(file, data, newContent)
 
 		return nil
@@ -45,5 +47,10 @@ func processFile(file string, replacer *Replacer, cfg Config) error {
 	if err := os.WriteFile(tmp, newContent, 0644); err != nil {
 		return err
 	}
+
+	if !cfg.Silent {
+		fmt.Fprintln(os.Stderr, tui.Colorize("<blue>> `%s`</>", file))
+	}
+
 	return os.Rename(tmp, file)
 }
